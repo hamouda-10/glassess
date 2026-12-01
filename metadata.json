@@ -1,0 +1,6 @@
+{
+  "name": "لومن أوبتكس — نظارات شمسية",
+  "description": "متجر لومن أوبتكس التفاعلي للنظارات الشمسية — تجربة عرض ثلاثية الأبعاد بالعدسة والشبكة مع تسوق متعدد القطع ودفع بالعملة المصرية",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

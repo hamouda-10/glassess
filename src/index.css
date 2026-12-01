@@ -1,0 +1,520 @@
+@import "tailwindcss";
+
+:root {
+  --stage: #E4E8EC;
+  --line: #C2C8CE;
+  --soft: #8EA8BE;
+  --accent: #334B61;
+  --ink: #252B31;
+  --dark: #12171C;
+  --font-ruqaa: 'Aref Ruqaa', 'Cairo', serif;
+  --font-sans: 'Cairo', 'Aref Ruqaa', sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--stage);
+  color: var(--ink);
+  font-family: var(--font-ruqaa);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+.font-ruqaa {
+  font-family: var(--font-ruqaa);
+}
+
+.font-ui {
+  font-family: var(--font-sans);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Stage canvases */
+#bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+#gl {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  display: block;
+  touch-action: pan-y;
+}
+
+#gl.free {
+  touch-action: none;
+  cursor: grab;
+}
+
+#gl.free.hot {
+  cursor: pointer;
+}
+
+#gl.free.drag {
+  cursor: grabbing;
+}
+
+#gl.hot:not(.free) {
+  cursor: pointer;
+}
+
+/* Sphere ground shadow */
+#shadow {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 60px;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(37, 43, 49, 0.16), transparent);
+}
+
+/* Top-right filter pill */
+#pill {
+  position: fixed;
+  top: 26px;
+  right: 28px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border-radius: 999px;
+  box-shadow: 0 1px 2px rgba(18, 23, 28, 0.06), 0 6px 22px rgba(18, 23, 28, 0.06);
+  font-size: 13px;
+  font-family: var(--font-ruqaa);
+  user-select: none;
+}
+
+#pill button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: inherit;
+  line-height: 1.1;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.25s ease, color 0.25s ease, transform 0.2s ease;
+}
+
+#pill .plus-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(18, 23, 28, 0.12);
+  margin-left: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+#pill .plus-btn svg {
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+#pill .plus-btn.on svg {
+  transform: rotate(45deg);
+}
+
+#pill .toggle-btn {
+  padding: 7px 12px;
+  border-radius: 999px;
+}
+
+#pill .toggle-btn:hover {
+  background: rgba(51, 75, 97, 0.06);
+}
+
+#pill .toggle-btn.active {
+  background: rgba(51, 75, 97, 0.10);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+#pill .seg-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: 6px;
+  padding-right: 6px;
+  border-right: 1px solid rgba(37, 43, 49, 0.10);
+}
+
+#pill .seg-btn {
+  padding: 7px 11px;
+  border-radius: 999px;
+}
+
+#pill .seg-btn:hover:not(.selected) {
+  background: rgba(51, 75, 97, 0.06);
+}
+
+#pill .seg-btn.selected {
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* Top-left shopping bag trigger */
+#bagTrigger {
+  position: fixed;
+  top: 26px;
+  left: 28px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.80);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 1px 2px rgba(18, 23, 28, 0.06), 0 6px 22px rgba(18, 23, 28, 0.06);
+  color: var(--ink);
+  font-family: var(--font-ruqaa);
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background 0.25s ease, box-shadow 0.25s ease;
+}
+
+#bagTrigger:hover {
+  background: rgba(255, 255, 255, 0.94);
+  transform: translateY(-1px);
+}
+
+#bagTrigger .bag-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Grid return minus button */
+#minus {
+  position: fixed;
+  bottom: 7vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 0;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(18, 23, 28, 0.12), 0 6px 18px rgba(18, 23, 28, 0.08);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.15s ease;
+}
+
+#minus:hover {
+  transform: translateX(-50%) scale(1.06);
+}
+
+/* Hover tag in grid */
+#hoverTag {
+  position: fixed;
+  z-index: 4;
+  transform: translateX(-50%);
+  text-align: center;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: rgba(37, 43, 49, 0.72);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  white-space: nowrap;
+}
+
+#hoverTag .tag-name {
+  font-family: var(--font-ruqaa);
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+#hoverTag .tag-price {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* Product focus overlay */
+#focus {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+#focus .focus-inner {
+  position: fixed;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+#focus .name {
+  font-family: var(--font-ruqaa);
+  font-size: 20px;
+  line-height: 1.3;
+  letter-spacing: 0.005em;
+  color: var(--ink);
+  text-align: center;
+}
+
+#focus .meta-sub {
+  margin-top: 4px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: rgba(37, 43, 49, 0.58);
+}
+
+#focus .row {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+#focus .price {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+#focus .qty-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(37, 43, 49, 0.14);
+  border-radius: 999px;
+  padding: 3px 6px;
+}
+
+#focus .qty-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease;
+}
+
+#focus .qty-btn:hover {
+  background: rgba(51, 75, 97, 0.10);
+}
+
+#focus .qty-val {
+  min-width: 24px;
+  text-align: center;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+#focus .actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#focus .add-cart {
+  border: 1px solid var(--accent);
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--accent);
+  font-family: var(--font-ruqaa);
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 8px 18px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+#focus .add-cart:hover {
+  background: rgba(51, 75, 97, 0.10);
+}
+
+#focus .buy {
+  border: 0;
+  background: var(--accent);
+  color: #ffffff;
+  font-family: var(--font-ruqaa);
+  font-size: 14.5px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 9px 22px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(51, 75, 97, 0.25);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+#focus .buy:hover {
+  background: #273b4d;
+  transform: translateY(-1px);
+}
+
+/* Focus square close button */
+#close {
+  position: fixed;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  background: transparent;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+#close:hover {
+  background: rgba(37, 43, 49, 0.08);
+}
+
+/* Scroll sections */
+.sec {
+  height: 100vh;
+  pointer-events: none;
+  position: relative;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Subtle bottom scroll cue in section 1 */
+#scrollCue {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-ruqaa);
+  font-size: 13px;
+  color: rgba(37, 43, 49, 0.56);
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  #pill {
+    top: 14px;
+    right: 50%;
+    transform: translateX(50%);
+    font-size: 11.5px;
+    gap: 0;
+    padding: 4px;
+    max-width: calc(100vw - 16px);
+  }
+
+  #pill .plus-btn {
+    width: 26px;
+    height: 26px;
+    margin-left: 2px;
+  }
+
+  #pill .toggle-btn,
+  #pill .seg-btn {
+    padding: 6px 8px;
+  }
+
+  #pill .seg-group {
+    margin-right: 2px;
+    padding-right: 2px;
+  }
+
+  #bagTrigger {
+    top: auto;
+    bottom: 16px;
+    left: 16px;
+    height: 40px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+
+  #focus .row {
+    gap: 14px;
+  }
+
+  #focus .name {
+    font-size: 17px;
+  }
+
+  #focus .price {
+    font-size: 15px;
+  }
+}
